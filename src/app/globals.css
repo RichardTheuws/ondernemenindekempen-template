@@ -1,0 +1,64 @@
+@import "tailwindcss" source("../../src");
+@import "leaflet/dist/leaflet.css";
+@plugin "@tailwindcss/typography";
+
+:root {
+  --color-brand: #0C7ABF;
+  --color-brand-hover: #0A6BA8;
+  --color-brand-light: #E0F2FE;
+  --color-warm-bg: #FAFAF8;
+  --color-warm-hero: #F5F0EB;
+  --color-warm-cream: #FDF8F3;
+  --color-verified: #059669;
+}
+
+body {
+  background-color: var(--color-warm-bg);
+}
+
+/* Prevent iOS Safari auto-zoom on form inputs (requires >= 16px font) */
+@media screen and (max-width: 768px) {
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="password"],
+  input[type="search"],
+  input[type="url"],
+  input[type="number"],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Prevent horizontal overflow on mobile */
+html, body {
+  overflow-x: hidden;
+}
+
+/* Ensure images and media are responsive */
+img, video, iframe {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Tables scroll horizontally on mobile instead of breaking layout */
+.prose table {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Ensure minimum touch target size on mobile */
+@media screen and (max-width: 768px) {
+  a, button, [role="button"], input[type="checkbox"], input[type="radio"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Exception for inline text links */
+  p a, li a, span a, .prose a {
+    min-height: auto;
+    min-width: auto;
+  }
+}

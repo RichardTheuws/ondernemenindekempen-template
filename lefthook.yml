@@ -1,0 +1,49 @@
+# Lefthook configuration — pre-commit quality gates voor OIDK
+#
+# Biome is de enige lint+format tool van dit project (geen eslint/prettier).
+# Pre-commit doet check-only (geen --write) zodat staged content niet stilletjes
+# verandert tussen `git add` en `git commit`. Auto-fix doe je expliciet:
+#   npx biome check --write src/
+#
+# Install: brew install lefthook && lefthook install
+
+pre-commit:
+  parallel: true
+  commands:
+    biome:
+      glob: "*.{js,jsx,ts,tsx,json,jsonc}"
+      run: npx --no-install biome check --no-errors-on-unmatched {staged_files}
+
+    shell-syntax:
+      glob: "*.{sh,bash,zsh}"
+      run: |
+        for f in {staged_files}; do
+          bash -n "$f" || exit 1
+        done
+
+    shellcheck:
+      glob: "*.{sh,bash}"
+      run: shellcheck --severity=warning {staged_files}
+
+    trailing-whitespace:
+      glob: "*.{sh,bash,zsh,md,yml,yaml,json,ts,tsx,js,jsx}"
+      run: |
+        if grep -nE '[[:blank:]]+$' {staged_files}; then
+          echo "Trailing whitespace gedetecteerd — fix met: sed -i '' 's/[[:space:]]*\$//' <bestand>"
+          exit 1
+        fi
+
+    json-syntax:
+      glob: "*.json"
+      run: |
+        for f in {staged_files}; do
+          python3 -c "import json; json.load(open('$f'))" || { echo "Ongeldige JSON: $f"; exit 1; }
+        done
+
+pre-push:
+  commands:
+    version-check:
+      run: |
+        if [ -f VERSION ]; then
+          echo "Push v$(cat VERSION)"
+        fi

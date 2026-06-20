@@ -1,0 +1,25 @@
+{
+	"last_updated": "2026-01-01T00:00:00.000Z",
+	"tracking_started": null,
+	"first_prompt": null,
+	"first_commit_date": null,
+	"project_started": "2026-01-01T00:00:00.000Z",
+	"totals": {
+		"hours_tracked": 0,
+		"hours_estimated_pre_tracking": null,
+		"sessions": 0,
+		"user_prompts": 0,
+		"assistant_responses": 0,
+		"tokens_input": 0,
+		"tokens_output": 0,
+		"tokens_cache_read": 0,
+		"tokens_cache_create": 0,
+		"commits_total": 0,
+		"commits_by_type": {},
+		"db_counts": null
+	},
+	"daily": [],
+	"notes": [
+		"Placeholder work-stats for the public template. Replace with your own metrics or remove the /transparantie page if you don't track build stats."
+	]
+}

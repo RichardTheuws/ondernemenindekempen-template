@@ -1,0 +1,7 @@
+name = "oidk-email-inbound"
+main = "worker.js"
+compatibility_date = "2024-01-01"
+
+# Set via: npx wrangler secret put WEBHOOK_SECRET
+# [vars]
+# WEBHOOK_SECRET = "set-via-wrangler-secret"

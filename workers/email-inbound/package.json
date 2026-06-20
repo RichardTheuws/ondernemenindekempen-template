@@ -1,0 +1,7 @@
+{
+	"name": "oidk-email-inbound",
+	"private": true,
+	"dependencies": {
+		"postal-mime": "^2"
+	}
+}

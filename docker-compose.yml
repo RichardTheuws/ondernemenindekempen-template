@@ -1,0 +1,129 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Pulled from .env on the host so the value persists across rebuilds.
+        # Default 0 keeps the legacy behaviour for forks without the flag.
+        NEXT_PUBLIC_CHARACTER_ENABLED: ${NEXT_PUBLIC_CHARACTER_ENABLED:-0}
+    container_name: oidk-app
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "3004:3000"
+    volumes:
+      - oidk-data:/app/data
+      - oidk-uploads:/app/public/uploads
+      # Read-only service-account key for Google Search Console (gsc-client.ts).
+      # Absent on forks → isGscConfigured() false → tab shows "nog niet gekoppeld".
+      - ./secrets:/app/secrets:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    mem_limit: 512m
+    cpus: 1.0
+    networks:
+      - webnet
+
+  db-init:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    container_name: oidk-db-init
+    env_file: .env
+    working_dir: /app
+    command: sh -c "npx drizzle-kit push && npx tsx scripts/seed.ts"
+    volumes:
+      - oidk-data:/app/data
+    profiles:
+      - init
+    restart: "no"
+
+  db-migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    container_name: oidk-db-migrate
+    env_file: .env
+    working_dir: /app
+    environment:
+      - DATABASE_URL=/app/data/oidk.db
+    command: >
+      sh -c "
+        echo '=== Running migrations ===' &&
+        npx tsx scripts/setup-all-tables.ts &&
+        npx tsx scripts/setup-claims.ts &&
+        npx tsx scripts/setup-analytics.ts &&
+        npx tsx scripts/setup-subscribers.ts &&
+        npx tsx scripts/setup-web-vitals.ts &&
+        npx tsx scripts/setup-claim-reconfirmation.ts &&
+        npx tsx scripts/setup-fts.ts &&
+        npx tsx scripts/seed-message-templates.ts &&
+        npx tsx scripts/seed-forum-categories.ts &&
+        npx tsx scripts/seed-admin-settings.ts &&
+        echo '=== Migrations complete ==='
+      "
+    volumes:
+      - oidk-data:/app/data
+    profiles:
+      - migrate
+    restart: "no"
+
+  # Run any script against the production DB:
+  #   docker compose --profile run-script run --rm -e SCRIPT=seed-articles-v3.ts db-run-script
+  db-run-script:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    container_name: oidk-db-run-script
+    env_file: .env
+    working_dir: /app
+    environment:
+      - DATABASE_URL=/app/data/oidk.db
+    entrypoint: >
+      sh -c "
+        if [ -z \"$$SCRIPT\" ]; then
+          echo 'Error: SCRIPT env var is required.' &&
+          echo 'Usage: docker compose --profile run-script run --rm -e SCRIPT=<filename.ts> db-run-script' &&
+          echo '' &&
+          echo 'Available scripts:' &&
+          ls scripts/*.ts | sed 's|scripts/||' &&
+          exit 1;
+        fi &&
+        if [ ! -f \"scripts/$$SCRIPT\" ]; then
+          echo \"Error: scripts/$$SCRIPT not found.\" &&
+          echo '' &&
+          echo 'Available scripts:' &&
+          ls scripts/*.ts | sed 's|scripts/||' &&
+          exit 1;
+        fi &&
+        echo \"=== Running scripts/$$SCRIPT $$SCRIPT_ARGS ===\" &&
+        npx tsx \"scripts/$$SCRIPT\" $$SCRIPT_ARGS &&
+        echo \"=== Done ===\"
+      "
+    volumes:
+      - oidk-data:/app/data
+      - oidk-uploads:/app/public/uploads
+    profiles:
+      - run-script
+    restart: "no"
+
+volumes:
+  oidk-data:
+  oidk-uploads:
+    # External: volume is created by deploy.sh (not by compose) to prevent
+    # data loss if compose ever recreates it. The entrypoint seeds pre-generated
+    # images on every container start.
+    external: true
+    name: oidk-uploads
+
+networks:
+  webnet:
+    external: true

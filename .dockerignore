@@ -1,0 +1,35 @@
+node_modules/
+.next/
+.git/
+.DS_Store
+.env
+.env.local
+.env.production.local
+.planning/
+.claude/
+*.db-journal
+*.db-wal
+*.db-shm
+npm-debug.log*
+
+# iCloud sync artifacts
+*.nosync
+.next.nosync/
+
+# IDE
+.vscode/
+.idea/
+
+# Testing
+coverage/
+playwright-report/
+test-results/
+e2e/
+
+# Development
+*.log
+
+# Data files (not needed in build context — production uses volume)
+data/kbo/
+data/openkvk-*.json
+data/kbo-*.json

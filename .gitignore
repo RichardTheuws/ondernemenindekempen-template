@@ -1,0 +1,61 @@
+# dependencies
+node_modules/
+workers/*/node_modules/
+.pnp
+.pnp.js
+
+# next.js
+.next
+.next/
+.next-*/
+.next.nosync/
+.next*.nosync/
+out/
+
+# production
+build/
+dist/
+
+# env
+.env
+.env.local
+.env.production.local
+
+# debug
+npm-debug.log*
+
+# misc
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+
+# database (SQLite files in ./data/ — but NOT src/data/, which is checked-in content)
+data/
+!src/data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# uploads (user content)
+public/uploads/businesses/
+
+# IDE
+.idea/
+.vscode/
+
+# playwright
+playwright-report/
+test-results/
+
+# planning
+.planning/
+
+# Claude Code runtime
+.claude/scheduled_tasks.lock
+
+# secrets / service-account keys (NEVER commit)
+secrets/
+*-service-account*.json
+gsc-*.json
+*.iam.gserviceaccount.com.json

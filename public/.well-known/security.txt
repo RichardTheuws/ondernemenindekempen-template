@@ -1,0 +1,9 @@
+# Security policy (RFC 9116)
+# Found a vulnerability? We appreciate responsible disclosure.
+# Replace the placeholders below with your own contact + domain.
+
+Contact: mailto:security@your-domain.example
+Expires: 2030-01-01T00:00:00.000Z
+Preferred-Languages: nl, en
+Canonical: https://www.your-domain.example/.well-known/security.txt
+Policy: https://www.your-domain.example/privacy
