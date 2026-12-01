@@ -3,6 +3,7 @@ import { db, sqlite } from "@/lib/db";
 import { adminUsers } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 const SESSION_COOKIE = "admin_session";
 const SESSION_MAX_AGE = 60 * 60 * 24; // 24 hours in seconds
@@ -66,6 +67,16 @@ export async function validateSession(): Promise<{ id: number; username: string 
 		.get(hashToken(token), now) as { id: number; username: string } | undefined;
 
 	return result ?? null;
+}
+
+/**
+ * Voor elke admin server action: een server action is een open endpoint, ook als de pagina achter de login staat.
+ * Zonder geldige sessie: naar de login (de action doet niets).
+ */
+export async function requireAdmin(): Promise<{ id: number; username: string }> {
+	const user = await validateSession();
+	if (!user) redirect("/admin/login");
+	return user;
 }
 
 export async function destroySession(): Promise<void> {

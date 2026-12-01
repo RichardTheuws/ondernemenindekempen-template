@@ -1,11 +1,13 @@
 "use server";
 
+import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { businessTags, tags } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 export async function createTag(formData: FormData) {
+	await requireAdmin();
 	const name = (formData.get("name") as string)?.trim();
 	if (!name) return;
 
@@ -19,6 +21,7 @@ export async function createTag(formData: FormData) {
 }
 
 export async function deleteTag(formData: FormData) {
+	await requireAdmin();
 	const id = Number(formData.get("id"));
 	if (!id) return;
 
@@ -28,6 +31,7 @@ export async function deleteTag(formData: FormData) {
 }
 
 export async function mergeTags(formData: FormData) {
+	await requireAdmin();
 	const sourceId = Number(formData.get("sourceId"));
 	const targetId = Number(formData.get("targetId"));
 	if (!sourceId || !targetId || sourceId === targetId) return;

@@ -1,12 +1,13 @@
 "use server";
 
-import { validateSession } from "@/lib/auth";
+import { requireAdmin, validateSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { businessCategories, categories } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 export async function createCategory(formData: FormData) {
+	await requireAdmin();
 	const name = (formData.get("name") as string)?.trim();
 	const parentId = formData.get("parentId") ? Number(formData.get("parentId")) : null;
 	if (!name) return;
@@ -22,6 +23,7 @@ export async function createCategory(formData: FormData) {
 }
 
 export async function updateCategory(formData: FormData) {
+	await requireAdmin();
 	const id = Number(formData.get("id"));
 	const name = (formData.get("name") as string)?.trim();
 	if (!id || !name) return;
@@ -31,6 +33,7 @@ export async function updateCategory(formData: FormData) {
 }
 
 export async function deleteCategory(formData: FormData) {
+	await requireAdmin();
 	const id = Number(formData.get("id"));
 	if (!id) return;
 

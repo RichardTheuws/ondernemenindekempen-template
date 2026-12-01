@@ -1,9 +1,11 @@
 "use server";
 
+import { requireAdmin } from "@/lib/auth";
 import { sqlite } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 
 export async function createPressContact(formData: FormData) {
+	await requireAdmin();
 	const now = Math.floor(Date.now() / 1000);
 	sqlite
 		.prepare(
@@ -27,6 +29,7 @@ export async function createPressContact(formData: FormData) {
 }
 
 export async function updatePressContact(formData: FormData) {
+	await requireAdmin();
 	const id = Number(formData.get("id"));
 	const now = Math.floor(Date.now() / 1000);
 	sqlite
@@ -51,6 +54,7 @@ export async function updatePressContact(formData: FormData) {
 }
 
 export async function deletePressContact(formData: FormData) {
+	await requireAdmin();
 	const id = Number(formData.get("id"));
 	sqlite.prepare("DELETE FROM press_sends WHERE press_contact_id = ?").run(id);
 	sqlite.prepare("DELETE FROM press_contacts WHERE id = ?").run(id);
@@ -58,6 +62,7 @@ export async function deletePressContact(formData: FormData) {
 }
 
 export async function updateSendStatus(formData: FormData) {
+	await requireAdmin();
 	const id = Number(formData.get("id"));
 	const status = formData.get("status") as string;
 	const responseNotes = formData.get("response_notes") as string | null;

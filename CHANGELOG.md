@@ -3,6 +3,15 @@
 Alle noemenswaardige wijzigingen aan deze template worden hier bijgehouden.
 Formaat volgt [Keep a Changelog](https://keepachangelog.com/), versies volgen [SemVer](https://semver.org/).
 
+## [1.0.1] — 2026-12-01
+
+### Opgelost
+- Server actions in `pers`, `tags` en `categorieen` controleerden de admin-sessie niet. Een server action is een
+  open endpoint, en de middleware kijkt alleen naar de vorm van het cookie. Nu begint elke action met
+  `requireAdmin()` (`src/lib/auth.ts`).
+- `src/app/server-actions-auth.test.ts` faalt voortaan als een geëxporteerde server action onder admin of profiel
+  geen sessiecontrole doet.
+
 ## [1.0.0] — 2026-06-20
 
 ### Toegevoegd
